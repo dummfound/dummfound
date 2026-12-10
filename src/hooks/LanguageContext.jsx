@@ -51,11 +51,10 @@ const localize = (lang) => {
       href,
       linkLabel: t[action],
     })),
-    gigs: GIGS.map(({ slug, date, [lang]: text }) => ({
+    gigs: GIGS.map(({ slug, date, image, [lang]: text }) => ({
       slug,
       date,
-      type: t.tourType,
-      typeNote: t.tourNote,
+      image,
       ...text,
     })),
   };

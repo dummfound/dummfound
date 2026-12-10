@@ -36,12 +36,14 @@ export const GigPage = () => {
         </Link>
 
         <article className={styles.gigArticle}>
-          <p className={styles.gigsType}>
-            {gig.type}
-            {gig.typeNote ? (
-              <span className={styles.gigsTitleNote}> ({gig.typeNote})</span>
-            ) : null}
-          </p>
+          {gig.type ? (
+            <p className={styles.gigsType}>
+              {gig.type}
+              {gig.typeNote ? (
+                <span className={styles.gigsTitleNote}> ({gig.typeNote})</span>
+              ) : null}
+            </p>
+          ) : null}
           <h1 className={styles.gigTitle}>{gig.title}</h1>
           <p className={styles.gigsMeta}>{gig.date}</p>
           <p className={styles.gigsLocation}>{gig.location}</p>

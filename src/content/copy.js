@@ -29,6 +29,7 @@ export const COPY = {
     gigsBackLabel: "К выступлениям",
     gigsHint: "Нажмите на дату, чтобы узнать подробности.",
     gigsDetailsSoon: "Подробности скоро.",
+    gigsTba: "TBA",
     bookingLabel: "Букинг",
     bookingP:
       "Запросы на клубы, фестивали, подкасты и коллаборации — через e-mail. Техрайдер и пресс-кит высылаются по запросу.",
@@ -44,8 +45,6 @@ export const COPY = {
     footerRights: "Все права защищены",
     footerInstagramDisclaimer:
       "*принадлежит Meta, признанной экстремистской организацией и запрещённой на территории РФ",
-    tourType: "Братания Тур",
-    tourNote: "совместно с WASTA",
     listen: "слушать",
     open: "перейти",
     contactForm: {
@@ -98,6 +97,7 @@ export const COPY = {
     gigsBackLabel: "Back to gigs",
     gigsHint: "Tap a date for details.",
     gigsDetailsSoon: "Details coming soon.",
+    gigsTba: "TBA",
     bookingLabel: "Booking",
     bookingP:
       "For clubs, festivals, podcasts and collaborations — email. Tech rider and press kit on request.",
@@ -113,8 +113,6 @@ export const COPY = {
     footerRights: "All rights reserved",
     footerInstagramDisclaimer:
       "*belongs to Meta, recognized as an extremist organization and banned in the Russian Federation",
-    tourType: "Bratania Tour",
-    tourNote: "with WASTA",
     listen: "listen",
     open: "open",
     contactForm: {

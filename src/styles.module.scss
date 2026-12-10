@@ -1554,6 +1554,11 @@
     row-gap: 0;
   }
 
+  /* No gigs → no carousel column: the panel takes the full width */
+  .gigsSplit.gigsSplitSolo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .gigsPanel {
     grid-column: 1;
     grid-row: 1;
@@ -1826,6 +1831,25 @@
   text-transform: uppercase;
   color: rgba(242, 242, 242, 0.55);
   opacity: 1;
+}
+
+/* Empty state: a single prominent "TBA" instead of the dated list */
+.gigsTbaSolo {
+  margin: 0;
+  font-size: clamp(1.35rem, 3.5vw, 2rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: #f2f2f2;
+}
+
+/* Empty state: a compact panel, text centred vertically */
+.gigsSplit.gigsSplitSolo .gigsPanel {
+  min-height: clamp(10rem, 22vw, 15rem);
+}
+
+.gigsSplit.gigsSplitSolo .gigsPanelContent {
+  justify-content: center;
 }
 
 .gigsHint {
