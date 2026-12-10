@@ -1241,22 +1241,29 @@
   box-sizing: border-box;
 }
 
+/* Same font as .sectionLabel so the square can be measured in its cap-height */
 .sectionTop {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.5rem;
   margin: 0;
   padding: 0 var(--page-pad);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
   line-height: 1;
 }
 
+/* Square = cap-height of the label, sitting on its baseline: it lines up with the
+   capitals by construction at any size/DPR. Whole pixels keep the edges crisp. */
 .sectionSquare {
   display: block;
-  width: 0.55rem;
-  height: 0.55rem;
+  width: 0.72em; /* fallback: browsers without the cap unit */
+  height: 0.72em;
+  width: round(1cap, 1px);
+  height: round(1cap, 1px);
   flex-shrink: 0;
   margin: 0;
-  align-self: center;
+  align-self: baseline;
   background: currentColor;
   translate: none;
 }
@@ -2519,6 +2526,11 @@
     grid-template-columns: 16.5rem minmax(0, 1fr);
     grid-template-rows: var(--badge-h) auto;
     align-items: stretch;
+  }
+
+  /* The grid row is taller than the label: keep the pair vertically centred */
+  .contactLayout > .sectionTop {
+    align-self: center;
   }
 
   .contactSectionLabel {
