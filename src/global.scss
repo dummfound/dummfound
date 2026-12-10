@@ -30,6 +30,8 @@
   --font-display: "Onest", Arial, sans-serif;
   --font-sans: "Onest", Arial, sans-serif;
   --border-w: 1px;
+  --fs-micro: clamp(0.72rem, 0.68rem + 0.2vw, 0.8rem);
+  --fs-btn: clamp(0.78rem, 0.74rem + 0.2vw, 0.85rem);
 
   --chrome-h: 4.25rem;
   --chrome-h-compact: 2.125rem;

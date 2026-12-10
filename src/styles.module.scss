@@ -1472,7 +1472,7 @@
   grid-area: meta;
   min-width: 0;
   font-family: var(--font-sans);
-  font-size: 0.68rem;
+  font-size: var(--fs-micro);
   font-weight: 700;
   color: var(--text-muted);
   letter-spacing: 0.08em;
@@ -1487,7 +1487,7 @@
   width: fit-content;
   max-width: 100%;
   font-family: var(--font-sans);
-  font-size: 0.68rem;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1673,6 +1673,7 @@
   }
 
   .gigsCityDot {
+    position: relative;
     box-sizing: border-box;
     width: 0.45rem;
     height: 0.45rem;
@@ -1680,7 +1681,7 @@
     padding: 0;
     border: none;
     border-radius: 999px;
-    background: rgba(10, 10, 10, 0.28);
+    background: rgba(10, 10, 10, 0.4);
     cursor: pointer;
     appearance: none;
     transition:
@@ -1688,8 +1689,15 @@
       background 0.3s ease;
   }
 
+  /* Invisible touch target: the dot itself is only ~7px */
+  .gigsCityDot::before {
+    content: "";
+    position: absolute;
+    inset: -0.7rem -0.35rem;
+  }
+
   .gigsCityDot:hover {
-    background: rgba(10, 10, 10, 0.5);
+    background: rgba(10, 10, 10, 0.65);
   }
 
   .gigsCityDotActive {
@@ -1820,19 +1828,23 @@
   color: #f2f2f2;
   text-decoration: none;
   border: none;
-  transition: color 0.2s ease, opacity 0.2s ease;
+  padding-block: 0.2rem;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+  transition: color 0.2s ease, background-size 0.3s var(--ease-pk);
 }
 
-.gigsItemLink:hover {
+.gigsItemLink:hover,
+.gigsItemLink:focus-visible {
   color: #fff;
-  opacity: 0.75;
+  opacity: 1;
+  background-size: 100% 1px;
 }
 
 .gigsTba {
   margin: 0.35rem 0 0;
   padding: 0;
   font-family: var(--font-sans);
-  font-size: 0.72rem;
+  font-size: var(--fs-micro);
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -1865,25 +1877,22 @@
   padding: 0;
   max-width: 16rem;
   font-family: var(--font-sans);
-  font-size: 0.7rem;
+  font-size: var(--fs-micro);
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: 0.02em;
   color: rgba(242, 242, 242, 0.58);
-  animation: hintScalePulse 3s infinite ease-in-out;
-  will-change: transform;
-  transform-origin: center;
+  /* A few gentle pulses to draw the eye, then rest */
+  animation: hintPulse 3s 3 ease-in-out;
 }
 
-@keyframes hintScalePulse {
-  0% {
-    transform: scale(1);
+@keyframes hintPulse {
+  0%,
+  100% {
+    opacity: 0.58;
   }
   50% {
-    transform: scale(1.03);
-  }
-  100% {
-    transform: scale(1);
+    opacity: 0.9;
   }
 }
 
@@ -1929,7 +1938,7 @@
 
   .gigsHint {
     max-width: 11.5rem;
-    font-size: 0.65rem;
+    font-size: var(--fs-micro);
     color: rgba(242, 242, 242, 0.58);
   }
 
@@ -1958,7 +1967,7 @@
   }
 
   .gigsItemLink {
-    max-width: 11.5rem;
+    max-width: min(100%, 16rem);
     font-size: 0.9rem;
   }
 }
@@ -1970,7 +1979,7 @@
   width: fit-content;
   padding: 0;
   font-family: var(--font-sans);
-  font-size: 0.62rem;
+  font-size: var(--fs-micro);
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -2427,13 +2436,13 @@
   display: inline-flex;
   align-items: center;
   margin: var(--space-md) 0 0;
-  padding: 0.7rem 1.15rem;
+  padding: 0.7rem 1.5rem;
   width: auto;
-  min-height: 2.5rem;
+  min-height: 3rem;
   text-align: left;
   font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 0.72rem;
+  font-weight: 700;
+  font-size: var(--fs-btn);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   text-decoration: none;
@@ -3050,10 +3059,11 @@
 .contactSubmit {
   align-self: flex-start;
   margin-top: var(--space-xs);
-  padding: 0.95rem 1.5rem;
+  min-height: 3rem;
+  padding: 0.85rem 1.5rem;
   font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 0.72rem;
+  font-weight: 700;
+  font-size: var(--fs-btn);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
