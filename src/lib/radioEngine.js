@@ -1,6 +1,7 @@
 /** Live HLS from The Lot Radio (Livepeer) — https://www.thelotradio.com/ */
 const STREAM_URL =
-  "https://playback.livepeer.studio/hls/85c28sa2o8wppm58/index.m3u8";
+  "https://live-test.thelotradio.com/live/vaudio/index.m3u8";
+  
 const RETRY_MS = 5000;
 const BUFFERING_INDICATOR_MS = 2500;
 

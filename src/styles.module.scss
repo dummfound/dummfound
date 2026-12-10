@@ -2983,18 +2983,26 @@
   }
 }
 
-.contactFieldError {
-  margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.35;
-  color: rgba(242, 242, 242, 0.55);
-  font-family: var(--font-sans);
+.contactFieldErrorWrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.3s ease, opacity 0.3s ease;
 }
 
-.contactInputInvalid,
-.contactTextarea.contactInputInvalid {
-  border-color: #ff6831;
-  background: #141414;
+.contactFieldErrorOpen {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.contactFieldError {
+  margin: 0;
+  min-height: 0;
+  overflow: hidden;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: #ff6831;
+  font-family: var(--font-sans);
 }
 
 .contactField {
@@ -3005,43 +3013,116 @@
   max-width: 100%;
 }
 
+.contactControl {
+  position: relative;
+}
+
+/* Подпись лежит внутри поля и поднимается при фокусе/вводе (placeholder=" "). */
 .contactLabel {
-  @include stamped-label;
-  font-size: clamp(1rem, 2.5vw, 1.35rem);
-  color: #f2f2f2;
+  position: absolute;
+  left: 0;
+  top: 1.05rem;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  transform-origin: left top;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(242, 242, 242, 0.5);
+  transition: transform 0.22s ease, color 0.22s ease;
 }
 
 .contactInput,
 .contactTextarea {
+  display: block;
   width: 100%;
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  padding: 0.85rem 1rem;
+  padding: 1.55rem 0 0.55rem;
   font: inherit;
   font-size: max(16px, 1rem);
   font-family: var(--font-sans);
   font-weight: 500;
   color: #f2f2f2;
-  background: #141414;
-  border: 1px solid rgba(242, 242, 242, 0.18);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(242, 242, 242, 0.25);
   border-radius: 0;
-  transition: border-color 0.2s ease, background 0.2s ease;
   clip-path: none;
+  transition: border-color 0.2s ease;
 }
 
 .contactInput:focus,
 .contactTextarea:focus {
   outline: none;
-  border-color: var(--c-brand);
-  background: #101010;
   box-shadow: none;
 }
 
+.contactInput:focus ~ .contactLabel,
+.contactInput:not(:placeholder-shown) ~ .contactLabel,
+.contactTextarea:focus ~ .contactLabel,
+.contactTextarea:not(:placeholder-shown) ~ .contactLabel {
+  transform: translateY(-0.95rem) scale(0.7);
+}
+
+.contactInput:focus ~ .contactLabel,
+.contactTextarea:focus ~ .contactLabel {
+  color: var(--c-brand);
+}
+
+/* Акцентная линия заливается слева направо при фокусе. */
+.contactLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--c-brand);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  pointer-events: none;
+}
+
+.contactInput:focus ~ .contactLine,
+.contactTextarea:focus ~ .contactLine {
+  transform: scaleX(1);
+}
+
+.contactInputInvalid,
+.contactTextarea.contactInputInvalid {
+  border-bottom-color: #ff6831;
+}
+
+.contactInputInvalid ~ .contactLabel {
+  color: #ff6831;
+}
+
+.contactInputInvalid ~ .contactLine {
+  background: #ff6831;
+}
+
 .contactTextarea {
-  resize: vertical;
-  min-height: 7rem;
+  resize: none;
+  overflow: hidden;
+  min-height: 5.5rem;
   line-height: 1.45;
+}
+
+.contactCounter {
+  position: absolute;
+  right: 0;
+  bottom: -1.2rem;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: rgba(242, 242, 242, 0.45);
 }
 
 .contactHoneypot {
@@ -3058,6 +3139,10 @@
 
 .contactSubmit {
   align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
   margin-top: var(--space-xs);
   min-height: 3rem;
   padding: 0.85rem 1.5rem;
@@ -3083,17 +3168,169 @@
   filter: none;
 }
 
+.contactSubmitArrow {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+
+.contactSubmit:hover:not(:disabled) .contactSubmitArrow {
+  transform: translateX(0.35rem);
+}
+
 .contactSubmit:focus-visible {
   @include focus-inset;
 }
 
 .contactSubmit:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  opacity: 0.7;
+  cursor: progress;
 }
 
-.contactForm > .gigsType {
-  align-self: flex-start;
+@keyframes contactSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.contactSpinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: contactSpin 0.7s linear infinite;
+}
+
+@keyframes contactStatusIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes contactStatusDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes contactStatusCountdown {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.contactStatus {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  padding: 0.9rem 1rem 1rem;
+  overflow: hidden;
+  border: 1px solid var(--status-color);
+  animation: contactStatusIn 0.4s ease both;
+}
+
+.contactStatusSuccess {
+  --status-color: var(--c-brand);
+}
+
+.contactStatusError {
+  --status-color: #ff6831;
+}
+
+.contactStatusIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--status-color);
+}
+
+.contactStatusError .contactStatusIcon {
+  border: 2px solid var(--status-color);
+  border-radius: 50%;
+  font-size: 0.9rem;
+}
+
+.contactStatusIcon path {
+  stroke-dasharray: 1;
+  animation: contactStatusDraw 0.5s 0.15s ease both;
+}
+
+.contactStatusText {
+  flex: 1 1 12rem;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: #f2f2f2;
+}
+
+.contactRetry {
+  flex: 0 0 auto;
+  padding: 0.4rem 0.9rem;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  color: var(--status-color);
+  background: transparent;
+  border: 1px solid var(--status-color);
+  border-radius: 0;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.contactRetry:hover {
+  background: var(--status-color);
+  color: var(--bg-deep);
+}
+
+/* Полоска показывает, сколько осталось до автозакрытия/скрытия статуса. */
+.contactStatusBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--status-color);
+  transform-origin: left;
+  animation: contactStatusCountdown linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contactStatus,
+  .contactStatusIcon path,
+  .contactSpinner {
+    animation: none;
+  }
+
+  .contactFieldErrorWrap,
+  .contactLine,
+  .contactLabel {
+    transition: none;
+  }
 }
 
 /* --- Social ------------------------------------------------------------------*/
@@ -3119,10 +3356,6 @@
 
   .contactSubmit {
     align-self: stretch;
-  }
-
-  .contactForm > .gigsType {
-    align-self: center;
   }
 
   .contactMail {
