@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
+import { MQ } from "../lib/media";
 import { lockBodyScroll } from "./lockBodyScroll";
-
-/** Десктоп от 769px: ниже и на 768px — мобильное меню (кнопка-бургер) */
-const DESKTOP_NAV_MATCH = "(min-width: 769px)";
-const MOBILE_NAV_MATCH = "(max-width: 768px)";
 
 export const useNavMenu = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -11,29 +8,29 @@ export const useNavMenu = () => {
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const toggleMenu = useCallback(() => setMenuOpen((open) => !open), []);
 
+  // The burger menu only exists below the desktop breakpoint.
   useEffect(() => {
-    const mq = window.matchMedia(DESKTOP_NAV_MATCH);
-    const onChange = () => {
-      if (mq.matches) setMenuOpen(false);
-    };
+    const mq = window.matchMedia(MQ.desktop);
+    const onChange = () => mq.matches && setMenuOpen(false);
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
   useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") closeMenu();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen, closeMenu]);
+    document.documentElement.classList.toggle("nav-open", menuOpen);
+    if (!menuOpen) return undefined;
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const mq = window.matchMedia(MOBILE_NAV_MATCH);
-    if (!mq.matches) return;
-    return lockBodyScroll();
+    const onKey = (event) => event.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    const unlock = window.matchMedia(MQ.mobile).matches
+      ? lockBodyScroll()
+      : undefined;
+
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      unlock?.();
+      document.documentElement.classList.remove("nav-open");
+    };
   }, [menuOpen]);
 
   return { menuOpen, closeMenu, toggleMenu };

@@ -10,70 +10,37 @@
 }
 
 :root {
-  /* Real Paul Kalkbrenner tokens */
-  --color-dark: #000000;
+    --color-dark: #000000;
   --color-light: #ffffff;
   --color-gray: #c5c5c5;
   --color-orange: #ff6831;
-  --color-green: #a7ff9c;
 
   --bg: var(--color-dark);
   --bg-elevated: #111111;
-  --bg-panel: #161616;
   --bg-deep: var(--color-dark);
   --bg-invert: var(--color-light);
-  --bg-gray: var(--color-gray);
   --text: var(--color-light);
   --text-muted: rgba(255, 255, 255, 0.55);
   --text-on-invert: var(--color-dark);
-  --text-on-gray: var(--color-dark);
-  --accent: var(--color-light);
-  --accent-hover: var(--color-gray);
-  --accent-soft: var(--color-light);
   --border: rgba(255, 255, 255, 0.18);
   --line: rgba(255, 255, 255, 0.12);
-  --paper: #111111;
-  --shadow: none;
-  --shadow-ink: none;
 
   --c-brand: var(--color-light);
-  --c-about: var(--color-light);
-  --c-music: var(--color-light);
-  --c-booking: var(--color-light);
-  --c-gigs: var(--color-orange);
-  --c-contact: var(--color-light);
 
   --font-display: "Onest", Arial, sans-serif;
   --font-sans: "Onest", Arial, sans-serif;
-  --font-mono: "Onest", Arial, ui-monospace, monospace;
-
-  --radius: 0;
-  --radius-sm: 0;
   --border-w: 1px;
-  --ios-blur: 0;
-  --ios-drawer-blur: 0;
-  --ios-radius: 0;
-  --ios-radius-sm: 0;
-  --ios-radius-pill: 0;
-  --ios-glass: transparent;
-  --ios-glass-strong: transparent;
-  --ios-separator: var(--line);
-  --ios-highlight: transparent;
-  --grain-opacity: 0;
 
   --chrome-h: 4.25rem;
-  --chrome-h-compact: 2.15rem;
-  --chrome-ctrl: 2.35rem;
-  --chrome-ctrl-compact: 1.4rem;
+  --chrome-h-compact: 2.125rem;
+  --chrome-ctrl: 2.375rem;
+  --chrome-ctrl-compact: 1.375rem;
   --badge-h: 1.5rem;
-  --chrome-safe-top: 0px;
-  --chrome-inset-top: 0px;
   --chrome-offset: var(--chrome-h);
-  /* After scroll-down the bar shrinks — nav scroll targets this height */
+  /* Whole-pixel sizes (even → centres stay on integers, text never blurs/jitters).
+     After scroll-down the bar shrinks — nav scroll targets this height */
   --chrome-offset-compact: var(--chrome-h-compact);
   --app-vh: 100lvh;
-  --brand-col: auto;
-  --nav-col: auto;
   --page-pad: clamp(1.5rem, 5vw, 3.5rem);
   --space-xs: 0.5rem;
   --space-sm: 1rem;
@@ -83,26 +50,23 @@
   --space-2xl: 7rem;
   --max-width: 100%;
   --ease-pk: cubic-bezier(0.625, 0.05, 0, 1);
-  --anim-pk: 0.7s var(--ease-pk);
 }
 
 @media (min-width: 769px) {
   :root {
     --chrome-inset: 1.25rem;
-    --chrome-inset-top: var(--chrome-inset);
     --chrome-pad-x: clamp(2.5rem, 5.5vw, 4.5rem);
     --chrome-offset: calc(var(--chrome-h) + (var(--chrome-inset) * 2));
     /* compact bar + padding-block 0.25rem × 2 + hairline under chrome */
-    --chrome-offset-compact: calc(var(--chrome-h-compact) + 0.85rem);
+    --chrome-offset-compact: calc(var(--chrome-h-compact) + 0.875rem);
   }
 }
 
 @media (max-width: 768px) {
   :root {
-    --chrome-h: 3.35rem;
-    --chrome-ctrl: 2.1rem;
+    --chrome-h: 3.375rem;
+    --chrome-ctrl: 2.125rem;
     --badge-h: 1.35rem;
-    --chrome-inset-top: 0px;
     --chrome-offset: var(--chrome-h);
     --page-pad: 1.5rem;
   }
@@ -150,14 +114,6 @@ body {
 html.nav-open,
 html.nav-open body {
   overscroll-behavior: none;
-}
-
-body::before {
-  display: none;
-}
-
-body::after {
-  display: none;
 }
 
 #root {

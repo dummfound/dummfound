@@ -1,21 +1,18 @@
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
-import { SplitText } from "gsap/SplitText";
+import { gsap, SplitText } from "../lib/gsap";
+import { prefersReducedMotion } from "../lib/media";
 import styles from "../styles.module.scss";
-
-gsap.registerPlugin(SplitText, ScrambleTextPlugin);
 
 export const REVEAL_EASE = "expo.out";
 
 /**
  * GSAP SplitText + ScrambleTextPlugin (locomotive.ca stack).
- * Letters slide up, then scramble while fully visible.
+ * Letters slide up out of a mask, then scramble while fully visible.
  */
 export const RevealText = ({
   text,
   as: Tag = "span",
-  className = "",
+  className,
   delay = 0.1,
   stagger = 0.04,
   duration = 0.9,
@@ -25,10 +22,7 @@ export const RevealText = ({
 
   useEffect(() => {
     const el = textRef.current;
-    if (!el) return undefined;
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return undefined;
+    if (!el || prefersReducedMotion()) return undefined;
 
     const split = SplitText.create(el, {
       type: "chars",
@@ -39,18 +33,15 @@ export const RevealText = ({
     const masks = split.chars.map((char) => {
       const mask = document.createElement("span");
       mask.className = styles.revealMask;
-      char.parentNode?.insertBefore(mask, char);
-      mask.appendChild(char);
+      char.parentNode.insertBefore(mask, char);
+      mask.append(char);
       return mask;
     });
-
-    const glyphs = split.chars.filter((char) => Boolean(char.textContent?.trim()));
+    const glyphs = split.chars.filter((char) => char.textContent.trim());
 
     gsap.set(split.chars, { yPercent: 120 });
 
     const tl = gsap.timeline({ delay });
-
-    // 1) Bring letters into the mask (visible)
     tl.to(split.chars, {
       yPercent: 0,
       duration,
@@ -58,9 +49,8 @@ export const RevealText = ({
       stagger,
       force3D: true,
     });
-
-    // 2) Scramble while visible — chaotic glyph churn, then lock
     if (glyphs.length) {
+      // start once the first letters have mostly risen into view
       tl.to(
         glyphs,
         {
@@ -73,19 +63,15 @@ export const RevealText = ({
             delimiter: "",
           },
         },
-        // start once the first letters have mostly risen into view
-        `-=${Math.max(0.35, duration - 0.25)}`
+        `-=${Math.max(0.35, duration - 0.25)}`,
       );
     }
 
     return () => {
       tl.kill();
       masks.forEach((mask) => {
-        const char = mask.firstChild;
-        if (char && mask.parentNode) {
-          mask.parentNode.insertBefore(char, mask);
-          mask.remove();
-        }
+        mask.parentNode?.insertBefore(mask.firstChild, mask);
+        mask.remove();
       });
       split.revert();
     };

@@ -1,10 +1,3 @@
-﻿@mixin panel {
-  background: transparent;
-  border: var(--border-w) solid var(--border);
-  border-radius: 0;
-  box-shadow: none;
-}
-
 @mixin hover-tint {
   transition:
     color 0.2s ease,
@@ -19,28 +12,6 @@
   box-shadow: none;
 }
 
-@mixin ios-pill {
-  background: var(--bg);
-  border: var(--border-w) solid var(--border);
-  border-radius: 0;
-  box-shadow: none;
-}
-
-@mixin ios-segmented {
-  @include ios-pill;
-  display: inline-flex;
-  padding: 0;
-  gap: 0;
-  overflow: hidden;
-}
-
-@mixin ios-grouped {
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  overflow: visible;
-}
-
 @mixin stamped-label {
   font-family: var(--font-display);
   font-size: clamp(1.35rem, 3.5vw, 2rem);
@@ -51,12 +22,8 @@
 }
 
 /* ?????? Berghain Kantine: ???? ??????? ???? (???? ?????) */
-@mixin slant-panel($top: 96%) {
-  clip-path: polygon(0 0, #{$top} 0, 100% 100%, 0 100%);
-  border: none;
-}
 
-// --- Skip link ---------------------------------------------------------------
+/* --- Skip link ---------------------------------------------------------------*/
 
 .skip {
   position: absolute;
@@ -79,7 +46,7 @@
   top: var(--space-sm);
 }
 
-// --- Header (PK-style minimal nav over hero) ---------------------------------
+/* --- Header (PK-style minimal nav over hero) ---------------------------------*/
 
 .siteHeader {
   position: fixed;
@@ -192,6 +159,12 @@
   color: inherit;
 }
 
+/* Letters only (the ring stays put): optical centring inside the circle */
+.chromeBrandBadgeText {
+  position: relative;
+  top: 0.14em;
+}
+
 .chromeBrand:hover {
   opacity: 0.7;
   background: transparent;
@@ -211,7 +184,7 @@
   height: var(--chrome-ctrl);
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.42em;
   padding: 0;
   background: transparent;
   color: #f2f2f2;
@@ -230,8 +203,11 @@
 }
 
 .chromeMenuDot {
-  width: 0.4rem;
-  height: 0.4rem;
+  width: 0.35em;
+  height: 0.35em;
+  /* even whole pixels: stays a round dot at any bar size */
+  width: round(0.35em, 2px);
+  height: round(0.35em, 2px);
   border-radius: 50%;
   background: currentColor;
   flex-shrink: 0;
@@ -241,6 +217,9 @@
   display: inline-flex;
   align-items: center;
   line-height: 1;
+  /* Onest caps sit slightly high in a line-height:1 box — optical centring (tuned on 1024–1920px, DPR 1–4) */
+  position: relative;
+  top: 0.05em;
 }
 
 .chromeMenuBtnOpen {
@@ -257,18 +236,6 @@
   }
 }
 
-.chromeSpacers {
-  display: none;
-}
-
-.chromeSpacer {
-  display: none;
-}
-
-.chromeSpacerDim {
-  display: none;
-}
-
 .chromeTrail {
   display: flex;
   align-items: center;
@@ -277,7 +244,8 @@
   align-self: center;
   margin-left: auto;
   height: var(--chrome-ctrl);
-  gap: 1.15rem;
+  /* em: follows the bar font-size, so spacing shrinks together with the compact bar */
+  gap: 1.25em;
 }
 
 @media (min-width: 769px) {
@@ -291,11 +259,7 @@
   }
 
   .chromeTrail {
-    gap: 1.75rem;
-  }
-
-  .langSwitchBtn {
-    padding-inline: 0.2rem;
+    gap: 1.5em;
   }
 }
 
@@ -305,6 +269,7 @@
   align-self: center;
   height: var(--chrome-ctrl);
   font-family: var(--font-sans);
+  gap: 0.9em;
   font-size: 0.85em;
   font-weight: 700;
   letter-spacing: inherit;
@@ -329,10 +294,18 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+  top: 0.05em; /* same optical centring as .chromeMenuText */
   height: 100%;
-  min-width: 1.65em;
-  padding: 0 0.35rem;
+  padding: 0;
   @include hover-tint;
+}
+
+/* Visual box = glyphs only; the tap area stays generous */
+.langSwitchBtn::after {
+  content: "";
+  position: absolute;
+  inset: 0 -0.45em;
 }
 
 .langSwitchBtn:hover:not(.isActive) {
@@ -366,6 +339,10 @@
   background: transparent;
   color: #f2f2f2;
   cursor: pointer;
+  font-size: inherit; /* icon is sized in em → scales with the compact bar */
+  /* Icon ink sits inside a larger ring, lang text does not: pull the ring in
+     so the visible gaps lang→icon and icon→menu are equal */
+  margin-left: -0.25em;
   display: inline-grid;
   place-items: center;
   position: relative;
@@ -399,7 +376,7 @@
 .radioTriggerLive::after {
   content: "";
   position: absolute;
-  inset: 0.15rem;
+  inset: 0.13em;
   border: 1.5px solid currentColor;
   border-radius: 50%;
   animation: radioTogglePulse 2s ease-in-out infinite;
@@ -408,8 +385,8 @@
 }
 
 .radioTriggerIcon {
-  width: 0.95rem;
-  height: 0.95rem;
+  width: 0.83em;
+  height: 0.83em;
   display: block;
   position: relative;
   z-index: 1;
@@ -417,7 +394,7 @@
 
 .radioTriggerIconPlay {
   /* Optical center for a right-weighted triangle */
-  transform: translateX(0.06rem);
+  transform: translateX(0.06em);
 }
 
 @media (max-width: 768px) {
@@ -435,10 +412,6 @@
   }
 
   .langSwitch {
-    display: none;
-  }
-
-  .chromeSpacers {
     display: none;
   }
 }
@@ -461,18 +434,6 @@
     animation: none;
     opacity: 1;
   }
-}
-
-.logo {
-  display: none;
-}
-
-.nav {
-  display: none;
-}
-
-.navToggle {
-  display: none;
 }
 
 /* Portaled fullscreen menu — PK circle wipe / large type */
@@ -822,35 +783,21 @@
   }
 }
 
-// --- Hero (PK-style full-bleed under transparent nav) ------------------------
+/* --- Hero (PK-style full-bleed under transparent nav) ------------------------*/
 
 .hero {
   position: relative;
   isolation: isolate;
   width: 100%;
   box-sizing: border-box;
-  /* lvh floor + iOS buffer: Safari toolbar / Liquid Glass still undershoots 100lvh */
-  min-height: 100svh;
-  min-height: 100lvh;
-  min-height: max(100lvh, var(--app-vh, 0px));
-  height: 100svh;
-  height: 100lvh;
-  height: max(100lvh, var(--app-vh, 0px));
+  /* --app-vh = tallest viewport seen (+ iOS buffer), see lib/viewport.js */
+  height: var(--app-vh, 100lvh);
+  min-height: var(--app-vh, 100lvh);
   border-bottom: none;
   overflow: hidden;
   display: flex;
   align-items: stretch;
   background: var(--bg-deep);
-}
-
-@media (max-width: 768px) {
-  .hero {
-    /* Intentional overshoot — covers iPhone Safari chrome delta */
-    min-height: calc(100lvh + 4rem);
-    min-height: max(calc(100lvh + 4rem), var(--app-vh, 0px));
-    height: calc(100lvh + 4rem);
-    height: max(calc(100lvh + 4rem), var(--app-vh, 0px));
-  }
 }
 
 .hero::before,
@@ -900,157 +847,8 @@
 }
 
 /* Industrial field: mercury + blueprint (desktop black void only) */
-.heroIndustrial {
-  display: none;
-}
-
-.heroIndustrialDefs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-
-@media (min-width: 769px) {
-  .heroIndustrial {
-    display: block;
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: max(14rem, calc(100% - min(72vw, 58rem)));
-    z-index: 1;
-    pointer-events: none;
-    overflow: hidden;
-    opacity: 0;
-  }
-}
-
-@media (min-width: 1200px) {
-  .heroIndustrial {
-    width: max(16rem, calc(100% - min(68vw, 56rem)));
-  }
-}
-
-.heroMercury {
-  position: absolute;
-  inset: -10%;
-  opacity: 0.55;
-}
-
-.heroMercuryBlob {
-  position: absolute;
-  left: var(--bx, 30%);
-  top: var(--by, 40%);
-  width: min(42vw, 18rem);
-  height: min(42vw, 18rem);
-  translate: -50% -50%;
-  border-radius: 45% 55% 52% 48% / 48% 42% 58% 52%;
-  background:
-    radial-gradient(
-      circle at 32% 28%,
-      rgba(210, 210, 215, 0.55) 0%,
-      rgba(40, 40, 42, 0.85) 42%,
-      rgba(8, 8, 8, 0.95) 72%
-    ),
-    linear-gradient(
-      135deg,
-      rgba(255, 104, 49, 0.12),
-      transparent 50%,
-      rgba(255, 255, 255, 0.08)
-    );
-  box-shadow:
-    inset 0 0 2rem rgba(255, 255, 255, 0.08),
-    0 0 3rem rgba(0, 0, 0, 0.65);
-  will-change: transform;
-}
-
-.heroMercuryBlob:nth-child(2) {
-  width: min(34vw, 14rem);
-  height: min(34vw, 14rem);
-  opacity: 0.85;
-}
-
-.heroMercuryBlob:nth-child(3) {
-  width: min(28vw, 11rem);
-  height: min(28vw, 11rem);
-  opacity: 0.7;
-}
 
 /* Heavy magnetic cursor — desktop fine pointer only */
-.heavyCursor {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-  opacity: 0;
-}
-
-.heavyCursorDisc {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 1.35rem;
-  height: 1.35rem;
-  border-radius: 50%;
-  background: #f2f2f2;
-  mix-blend-mode: difference;
-  will-change: transform;
-}
-
-.heavyCursorCross {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 1.1rem;
-  height: 1.1rem;
-  opacity: 0;
-  will-change: transform;
-}
-
-.heavyCursorCross::before,
-.heavyCursorCross::after {
-  content: "";
-  position: absolute;
-  background: #f2f2f2;
-  mix-blend-mode: difference;
-}
-
-.heavyCursorCross::before {
-  left: 50%;
-  top: 0;
-  width: 1px;
-  height: 100%;
-  translate: -50% 0;
-}
-
-.heavyCursorCross::after {
-  top: 50%;
-  left: 0;
-  height: 1px;
-  width: 100%;
-  translate: 0 -50%;
-}
-
-.heavyCursorHot .heavyCursorDisc {
-  opacity: 0.2;
-}
-
-.heavyCursorHot .heavyCursorCross {
-  opacity: 1;
-}
-
-:global(html.df-heavy-cursor),
-:global(html.df-heavy-cursor *) {
-  cursor: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .heroIndustrial,
-  .heavyCursor {
-    display: none !important;
-  }
-}
 
 .heroPhoto {
   position: absolute;
@@ -1241,18 +1039,6 @@
   }
 }
 
-.heroIntro {
-  margin: 0;
-  max-width: 22rem;
-  font-family: var(--font-sans);
-  font-size: clamp(0.82rem, 2.8vw, 1.05rem);
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0.04em;
-  color: rgba(242, 242, 242, 0.72);
-  text-wrap: balance;
-}
-
 @media (max-width: 768px) {
   .heroInner {
     justify-content: flex-end;
@@ -1265,12 +1051,6 @@
     gap: 0.85rem;
     margin-inline: 0;
     margin-bottom: 0;
-  }
-
-  .heroIntro {
-    max-width: 18rem;
-    font-size: 0.88rem;
-    letter-spacing: 0.03em;
   }
 
   .heroTitle {
@@ -1392,219 +1172,7 @@
   @include focus-inset;
 }
 
-.heroPromo {
-  position: absolute;
-  top: var(--chrome-offset);
-  left: 0;
-  right: 0;
-  bottom: max(5.5rem, calc(env(safe-area-inset-bottom, 0px) + 4.25rem));
-  z-index: 0;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: var(--bg-deep);
-  opacity: 0;
-  transform: translate3d(-100%, 0, 0);
-  transition:
-    opacity 0.45s ease,
-    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.heroPromo::after {
-  display: none;
-}
-
-.heroPromoEntered {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
-
-.heroPromoClosing {
-  opacity: 0;
-  transform: translate3d(-12%, 0, 0);
-  pointer-events: none;
-}
-
-.heroPromoFrame {
-  position: relative;
-  z-index: 0;
-  display: grid;
-  place-items: center;
-  width: fit-content;
-  max-width: 100%;
-  max-height: 100%;
-  height: 100%;
-}
-
-.heroPromoPoster {
-  position: relative;
-  z-index: 0;
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  object-position: center center;
-  filter: contrast(1.02) brightness(0.92);
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
-.heroPromoSeamLeft,
-.heroPromoSeamRight {
-  display: none;
-}
-
-.heroPromoChrome {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding:
-    calc(var(--chrome-offset) + 1.35rem)
-    max(1.35rem, env(safe-area-inset-right, 0px))
-    0
-    max(1.35rem, env(safe-area-inset-left, 0px));
-  box-sizing: border-box;
-}
-
-.heroPromoClose {
-  position: relative;
-  top: auto;
-  right: auto;
-  z-index: 3;
-  box-sizing: border-box;
-  width: 3.1rem;
-  height: 3.1rem;
-  margin: 0;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: 0;
-  background: rgba(10, 10, 10, 0.78);
-  box-shadow: none;
-  color: #f2f2f2;
-  cursor: pointer;
-  pointer-events: auto;
-  flex-shrink: 0;
-  @include hover-tint;
-}
-
-.heroPromoClose:hover {
-  color: var(--c-brand);
-  opacity: 0.9;
-}
-
-.heroPromoCloseIcon {
-  display: block;
-  width: 1.4rem;
-  height: 1.4rem;
-}
-
-.heroPromoTimer {
-  position: relative;
-  top: auto;
-  left: auto;
-  z-index: 3;
-  box-sizing: border-box;
-  min-width: 3.1rem;
-  height: 3.1rem;
-  padding: 0 0.7rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-sans);
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  line-height: 1;
-  text-align: center;
-  color: #f2f2f2;
-  background: rgba(10, 10, 10, 0.78);
-  pointer-events: none;
-  flex-shrink: 0;
-}
-
-.heroPromoActive .heroScrim,
-.heroPromoActive .heroFade,
-.heroPromoActive .heroInner {
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .heroPromo {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
-  .heroPromoClosing {
-    opacity: 0;
-  }
-}
-
-@media (max-width: 700px) {
-  .heroPromo {
-    padding-top: var(--chrome-offset);
-    box-sizing: border-box;
-  }
-
-  .heroPromoPoster {
-    width: 100%;
-    height: 100%;
-    max-height: calc(var(--app-vh, 100dvh) - var(--chrome-offset));
-    object-fit: contain;
-    object-position: center center;
-  }
-
-  .heroPromoClose {
-    width: 2.9rem;
-    height: 2.9rem;
-  }
-
-  .heroPromoCloseIcon {
-    width: 1.3rem;
-    height: 1.3rem;
-  }
-
-  .heroPromoTimer {
-    min-width: 2.9rem;
-    height: 2.9rem;
-    padding: 0 0.6rem;
-    font-size: 0.9rem;
-  }
-
-  .heroPromoChrome {
-    padding:
-      calc(var(--chrome-offset) + 1.2rem)
-      max(1.15rem, env(safe-area-inset-right, 0px))
-      0
-      max(1.15rem, env(safe-area-inset-left, 0px));
-  }
-}
-
-@media (min-width: 701px) {
-  .heroPromoFrame {
-    height: 100svh;
-  }
-
-  .heroPromoPoster {
-    height: 100svh;
-    width: auto;
-    max-height: 100svh;
-    max-width: min(78vw, 64rem);
-  }
-}
-
-// --- Sections (PK: black / light-gray #c5c5c5 / orange) -----------------------
+/* --- Sections (PK: black / light-gray #c5c5c5 / orange) -----------------------*/
 
 .section {
   position: relative;
@@ -1716,13 +1284,6 @@
   background: transparent;
   box-sizing: border-box;
   clip-path: none;
-}
-
-.sectionLabel :global(.reveal-char),
-.sectionLabel :global(.reveal-word),
-.sectionLabel :global(.reveal-line) {
-  line-height: 1;
-  vertical-align: top;
 }
 
 .section[data-section="about"] .sectionLabel,
@@ -1854,7 +1415,7 @@
   }
 }
 
-// --- Music releases ----------------------------------------------------------
+/* --- Music releases ----------------------------------------------------------*/
 
 .releaseList {
   list-style: none;
@@ -1947,7 +1508,7 @@
   }
 }
 
-// --- Gigs --------------------------------------------------------------------
+/* --- Gigs --------------------------------------------------------------------*/
 
 /* Ostgut Ton: ???????????? ????? L>R ? ???????? ???? */
 @mixin tour-card {
@@ -1963,10 +1524,6 @@
   gap: 0;
   width: 100%;
   min-width: 0;
-}
-
-.gigsSplitAside {
-  display: none;
 }
 
 .gigsCitySlider {
@@ -2393,21 +1950,6 @@
   background: transparent;
 }
 
-.gigsLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-family: var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  border-bottom: none;
-  color: var(--text-muted);
-  width: fit-content;
-  transition: color 0.2s ease, opacity 0.2s ease;
-}
-
 .linkIcon {
   display: block;
   width: 0.85rem;
@@ -2417,21 +1959,11 @@
   transition: opacity 0.2s ease;
 }
 
-.releaseLink:hover .linkIcon,
-.gigsLink:hover .linkIcon {
+.releaseLink:hover .linkIcon {
   opacity: 1;
 }
 
-.gigsLink:hover {
-  color: var(--text);
-  border-bottom: none;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-  opacity: 1;
-}
-
-// --- Gig detail page ---------------------------------------------------------
+/* --- Gig detail page ---------------------------------------------------------*/
 
 .gigPage {
   position: relative;
@@ -2592,11 +2124,6 @@
 .gigPageWithBg .gigBack:hover {
   color: #f2f2f2;
   opacity: 1;
-}
-
-.gigPageWithBg .gigTickets {
-  color: var(--text-on-invert);
-  background: var(--c-brand);
 }
 
 .gigsMeta,
@@ -2771,39 +2298,6 @@
   background: #333;
 }
 
-.gigTickets {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  width: fit-content;
-  margin-top: var(--space-sm);
-  padding: 0.85rem 1.5rem;
-  font-family: var(--font-sans);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--text-on-invert);
-  background: var(--bg-invert);
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-  text-decoration: none;
-  clip-path: polygon(0 0, 100% 12%, 100% 100%, 0 88%);
-  @include hover-tint;
-}
-
-.gigTickets:hover {
-  opacity: 0.8;
-}
-
-.gigTickets .linkIcon {
-  width: 1rem;
-  height: 1rem;
-  opacity: 1;
-  color: currentColor;
-}
-
 .gigBackIcon {
   display: block;
   width: 0.9rem;
@@ -2859,26 +2353,7 @@
   color: var(--text-muted);
 }
 
-.gigHeroMedia {
-  margin: var(--space-sm) 0 0;
-  border: var(--border-w) solid var(--line);
-  border-radius: 0;
-  overflow: hidden;
-  aspect-ratio: 16 / 10;
-  max-width: 28rem;
-  background: var(--bg-elevated);
-  box-shadow: none;
-}
-
-.gigHeroImage {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: grayscale(1);
-}
-
-// --- Booking -----------------------------------------------------------------
+/* --- Booking -----------------------------------------------------------------*/
 
 .bookingFacts {
   margin: 0;
@@ -2956,7 +2431,7 @@
   z-index: 1;
 }
 
-// --- Contact (Bicep newsletter L-shape: badge | bridge | panel | gray fill) --
+/* --- Contact (Bicep newsletter L-shape: badge | bridge | panel | gray fill) --*/
 
 .contactLayout {
   display: flex;
@@ -3083,49 +2558,6 @@
   width: 100%;
   max-width: 100%;
   margin-top: auto;
-}
-
-.contactStack {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.75rem;
-  width: 100%;
-  max-width: 56rem;
-  min-width: 0;
-}
-
-.contactBlock {
-  font-style: normal;
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 0;
-  min-width: 0;
-  width: 100%;
-  max-width: 40rem;
-  margin: 0;
-  padding: 0;
-  border: 1px solid rgba(242, 242, 242, 0.14);
-  background: var(--bg-deep);
-  position: relative;
-  z-index: 1;
-  box-sizing: border-box;
-  overflow: hidden;
-}
-
-.contactFormToggleIcon {
-  display: block;
-  width: 0.95rem;
-  height: 0.95rem;
-  flex-shrink: 0;
-  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.contactFormToggleOpen .contactFormToggleIcon {
-  transform: rotate(180deg);
 }
 
 /* Contact form drawer (same reveal language as nav) */
@@ -3265,10 +2697,6 @@
   .contactDrawer,
   .contactDrawerBackdrop {
     transition-duration: 0.01ms;
-  }
-
-  .contactFormToggleIcon {
-    transition: none;
   }
 }
 
@@ -3622,91 +3050,7 @@
   align-self: flex-start;
 }
 
-.contactFormStatus {
-  margin: 0;
-  min-height: 1.25em;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  font-family: var(--font-sans);
-}
-
-// --- Social ------------------------------------------------------------------
-
-.socialList {
-  list-style: none;
-  margin: var(--space-lg) 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(0.85rem, 4.5vw, 2.25rem);
-  max-width: min(28rem, 100%);
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.socialListFooter {
-  margin: 0;
-  max-width: 100%;
-  justify-content: flex-start;
-}
-
-.socialListFooter .socialLink {
-  margin: 0;
-}
-
-.socialList li {
-  flex: 0 0 auto;
-  min-width: 0;
-}
-
-.socialLink {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-muted);
-  border: var(--border-w) solid transparent;
-  border-radius: 0;
-  background: transparent;
-  padding: 0.55rem;
-  margin: -0.35rem;
-  @include hover-tint;
-}
-
-.socialLink:hover {
-  color: var(--text);
-  opacity: 0.65;
-}
-
-.socialLink:focus-visible {
-  @include focus-inset;
-}
-
-.socialIcon {
-  display: block;
-  width: 1.5rem;
-  height: 1.5rem;
-}
-
-.socialInstagramPair {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.socialMetaAsterisk {
-  position: absolute;
-  top: -0.2em;
-  right: -0.35em;
-  font-family: var(--font-sans);
-  font-size: 0.55em;
-  font-weight: 700;
-  line-height: 1;
-  color: currentColor;
-  pointer-events: none;
-}
+/* --- Social ------------------------------------------------------------------*/
 
 @media (max-width: 768px) {
   .contactLayout {
@@ -3749,32 +3093,10 @@
     padding: 0.8rem 1rem;
     font-size: 0.72rem;
   }
-
-  .contactBlock {
-    gap: 0;
-    padding-inline: 0;
-    width: 100%;
-  }
-
-  .socialList {
-    gap: clamp(1.35rem, 6vw, 1.95rem);
-  }
-
-  .socialLink {
-    padding: 0.5rem 0.65rem;
-    margin: -0.5rem -0.65rem;
-    min-width: 2.625rem;
-    min-height: 2.625rem;
-  }
-
-  .socialIcon {
-    width: 1.35rem;
-    height: 1.35rem;
-  }
 }
 
 
-// --- Footer ------------------------------------------------------------------
+/* --- Footer ------------------------------------------------------------------*/
 
 .siteFooter {
   width: 100%;

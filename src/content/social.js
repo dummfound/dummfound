@@ -1,3 +1,6 @@
+export const MAIL = "dummfound@gmail.com";
+export const TG_APP_HREF = "https://t.me/dummfoundOSbot/app";
+
 export const SOCIAL = [
   {
     key: "instagram",
@@ -14,9 +17,5 @@ export const SOCIAL = [
     label: "Bandcamp",
     href: "https://dummfound.bandcamp.com",
   },
-  {
-    key: "telegram",
-    label: "Telegram",
-    href: "https://t.me/dummfound",
-  },
+  { key: "telegram", label: "Telegram", href: "https://t.me/dummfound" },
 ];

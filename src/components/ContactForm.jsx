@@ -1,198 +1,151 @@
 import { useEffect, useState } from "react";
+import { cx } from "../lib/cx";
 import styles from "../styles.module.scss";
 
-const formId = import.meta.env.VITE_FORMSPREE_FORM_ID?.trim();
+export const FORM_ID = import.meta.env.VITE_FORMSPREE_FORM_ID?.trim();
 
-const isValidEmail = (value) =>
-  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const STATUS_VISIBLE_MS = 7000;
+const CLOSE_AFTER_SUCCESS_MS = 5000;
+const EMPTY = { name: "", email: "", message: "" };
 
-export const ContactForm = ({
-  wide = false,
-  onSuccess,
-  nameLabel,
-  emailLabel,
-  messageLabel,
-  submitLabel,
-  sendingLabel,
-  successMessage,
-  errorMessage,
-  helperText,
-  validationSummary,
-  errorEmailRequired,
-  errorEmailInvalid,
-  errorMessageRequired,
+const Field = ({
+  name,
+  label,
+  error,
+  as: Control = "input",
+  className,
+  ...props
 }) => {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
-  const [emailBlurred, setEmailBlurred] = useState(false);
-  const [messageBlurred, setMessageBlurred] = useState(false);
+  const id = `contact-${name}`;
+  return (
+    <div className={cx(styles.contactField, className)}>
+      <label className={styles.contactLabel} htmlFor={id}>
+        {label}
+      </label>
+      <Control
+        id={id}
+        name={name}
+        className={cx(
+          Control === "textarea" ? styles.contactTextarea : styles.contactInput,
+          error && styles.contactInputInvalid,
+        )}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
+        {...props}
+      />
+      {error ? (
+        <p id={`${id}-error`} className={styles.contactFieldError}>
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+};
+
+export const ContactForm = ({ labels, wide = false, onSuccess }) => {
+  const [values, setValues] = useState(EMPTY);
+  const [touched, setTouched] = useState({});
   const [submitAttempted, setSubmitAttempted] = useState(false);
-  const [status, setStatus] = useState("idle");
+  const [status, setStatus] = useState("idle"); // idle | sending | success | error
 
   useEffect(() => {
     if (status !== "success" && status !== "error") return undefined;
-    const id = window.setTimeout(() => setStatus("idle"), 7000);
-    return () => window.clearTimeout(id);
-  }, [status]);
-
-  const emailTrim = email.trim();
-  const messageTrim = message.trim();
-  const emailOk = emailTrim.length > 0 && isValidEmail(emailTrim);
-  const messageOk = messageTrim.length > 0;
-  const isFormValid = emailOk && messageOk;
-
-  useEffect(() => {
-    if (isFormValid) {
-      setSubmitAttempted(false);
+    const timers = [setTimeout(() => setStatus("idle"), STATUS_VISIBLE_MS)];
+    if (status === "success") {
+      timers.push(setTimeout(() => onSuccess?.(), CLOSE_AFTER_SUCCESS_MS));
     }
-  }, [isFormValid]);
+    return () => timers.forEach(clearTimeout);
+  }, [status, onSuccess]);
 
-  const showEmailError =
-    emailBlurred && (!emailTrim ? true : !isValidEmail(emailTrim));
-  const showMessageError = messageBlurred && !messageTrim;
+  if (!FORM_ID) return null;
 
-  const showSummary = !isFormValid && submitAttempted;
-
-  if (!formId) {
-    return null;
-  }
-
-  const action = `https://formspree.io/f/${formId}`;
-
-  const resetFormState = () => {
-    setName("");
-    setEmail("");
-    setMessage("");
-    setEmailBlurred(false);
-    setMessageBlurred(false);
-    setSubmitAttempted(false);
+  const email = values.email.trim();
+  const errors = {
+    email: !email
+      ? labels.errorEmailRequired
+      : EMAIL_RE.test(email)
+        ? ""
+        : labels.errorEmailInvalid,
+    message: values.message.trim() ? "" : labels.errorMessageRequired,
   };
+  const isValid = !errors.email && !errors.message;
+  const shownError = (field) => (touched[field] ? errors[field] : "");
 
-  const clearSubmitStatus = () => {
-    if (status === "success" || status === "error") {
-      setStatus("idle");
-    }
-  };
+  const bind = (field) => ({
+    value: values[field],
+    onChange: (event) => {
+      setValues((prev) => ({ ...prev, [field]: event.target.value }));
+      if (status === "success" || status === "error") setStatus("idle");
+    },
+    onBlur: () => setTouched((prev) => ({ ...prev, [field]: true })),
+  });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!isFormValid) {
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (!isValid) {
       setSubmitAttempted(true);
-      setEmailBlurred(true);
-      setMessageBlurred(true);
+      setTouched({ email: true, message: true });
       return;
     }
     setStatus("sending");
-    const form = e.currentTarget;
+    const body = new FormData(event.currentTarget);
     try {
-      const res = await fetch(action, {
+      const res = await fetch(`https://formspree.io/f/${FORM_ID}`, {
         method: "POST",
-        body: new FormData(form),
+        body,
         headers: { Accept: "application/json" },
       });
       if (res.ok) {
-        setStatus("success");
-        resetFormState();
-        window.setTimeout(() => {
-          onSuccess?.();
-        }, 5000);
-      } else {
-        setStatus("error");
+        setValues(EMPTY);
+        setTouched({});
+        setSubmitAttempted(false);
       }
+      setStatus(res.ok ? "success" : "error");
     } catch {
       setStatus("error");
     }
   };
 
+  const showSummary = submitAttempted && !isValid;
+
   return (
     <form
-      className={`${styles.contactForm}${wide ? ` ${styles.contactFormWide}` : ""}`}
+      className={cx(styles.contactForm, wide && styles.contactFormWide)}
       onSubmit={handleSubmit}
       noValidate
     >
       <input type="hidden" name="_subject" value="DUMMFOUND — сайт" />
-      {!isFormValid && status !== "success" ? (
-        <p className={styles.contactFormHelper}>{helperText}</p>
+      {!isValid && status !== "success" ? (
+        <p className={styles.contactFormHelper}>{labels.helper}</p>
       ) : null}
 
       <div className={styles.contactFormWideLayout}>
         <div className={styles.contactFormWideFields}>
-          <div className={styles.contactField}>
-            <label className={styles.contactLabel} htmlFor="contact-name">
-              {nameLabel}
-            </label>
-            <input
-              id="contact-name"
-              className={styles.contactInput}
-              type="text"
-              name="name"
-              autoComplete="name"
-              value={name}
-              onChange={(e) => {
-                clearSubmitStatus();
-                setName(e.target.value);
-              }}
-            />
-          </div>
-          <div className={styles.contactField}>
-            <label className={styles.contactLabel} htmlFor="contact-email">
-              {emailLabel}
-            </label>
-            <input
-              id="contact-email"
-              className={`${styles.contactInput} ${showEmailError ? styles.contactInputInvalid : ""}`}
-              type="email"
-              name="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => {
-                clearSubmitStatus();
-                setEmail(e.target.value);
-              }}
-              onBlur={() => setEmailBlurred(true)}
-              aria-invalid={showEmailError}
-              aria-describedby={
-                showEmailError ? "contact-email-error" : undefined
-              }
-            />
-            {showEmailError ? (
-              <p id="contact-email-error" className={styles.contactFieldError}>
-                {!emailTrim ? errorEmailRequired : errorEmailInvalid}
-              </p>
-            ) : null}
-          </div>
-          <div
-            className={`${styles.contactField} ${styles.contactFieldMessage}`}
-          >
-            <label className={styles.contactLabel} htmlFor="contact-message">
-              {messageLabel}
-            </label>
-            <textarea
-              id="contact-message"
-              className={`${styles.contactTextarea} ${showMessageError ? styles.contactInputInvalid : ""}`}
-              name="message"
-              rows={wide ? 4 : 5}
-              value={message}
-              onChange={(e) => {
-                clearSubmitStatus();
-                setMessage(e.target.value);
-              }}
-              onBlur={() => setMessageBlurred(true)}
-              aria-invalid={showMessageError}
-              aria-describedby={
-                showMessageError ? "contact-message-error" : undefined
-              }
-            />
-            {showMessageError ? (
-              <p
-                id="contact-message-error"
-                className={styles.contactFieldError}
-              >
-                {errorMessageRequired}
-              </p>
-            ) : null}
-          </div>
+          <Field
+            name="name"
+            label={labels.name}
+            type="text"
+            autoComplete="name"
+            {...bind("name")}
+          />
+          <Field
+            name="email"
+            label={labels.email}
+            type="email"
+            autoComplete="email"
+            error={shownError("email")}
+            {...bind("email")}
+          />
+          <Field
+            as="textarea"
+            name="message"
+            label={labels.message}
+            className={styles.contactFieldMessage}
+            rows={wide ? 4 : 5}
+            error={shownError("message")}
+            {...bind("message")}
+          />
         </div>
 
         <div className={styles.contactFormWideAside}>
@@ -210,25 +163,23 @@ export const ContactForm = ({
               role="alert"
               id="contact-form-summary"
             >
-              {validationSummary}
+              {labels.summary}
             </p>
           ) : null}
           <button
             type="submit"
             className={styles.contactSubmit}
             disabled={status === "sending"}
-            aria-describedby={
-              !isFormValid && showSummary ? "contact-form-summary" : undefined
-            }
+            aria-describedby={showSummary ? "contact-form-summary" : undefined}
           >
-            {status === "sending" ? sendingLabel : submitLabel}
+            {status === "sending" ? labels.sending : labels.submit}
           </button>
         </div>
       </div>
 
       {status === "success" || status === "error" ? (
         <p className={styles.gigsType} role="status" aria-live="polite">
-          {status === "success" ? successMessage : errorMessage}
+          {status === "success" ? labels.success : labels.error}
         </p>
       ) : null}
     </form>

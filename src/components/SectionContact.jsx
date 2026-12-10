@@ -1,150 +1,105 @@
-import { useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
-import { ContactForm } from "./ContactForm";
-import { IosMailIcon } from "./IosMailIcon";
+import { MAIL } from "../content/social";
+import { useLanguage } from "../hooks/LanguageContext";
+import { cx } from "../lib/cx";
+import { ContactForm, FORM_ID } from "./ContactForm";
+import { Icon } from "./Icon";
 import styles from "../styles.module.scss";
 
-const MAIL = "dummfound@gmail.com";
-
-const hasFormspree = Boolean(import.meta.env.VITE_FORMSPREE_FORM_ID?.trim());
-
-export const SectionContact = ({
-  label,
-  contactFormName,
-  contactFormEmail,
-  contactFormMessage,
-  contactFormSubmit,
-  contactFormSending,
-  contactFormSuccess,
-  contactFormError,
-  contactFormHelper,
-  contactFormValidationSummary,
-  contactFormErrorEmailRequired,
-  contactFormErrorEmailInvalid,
-  contactFormErrorMessageRequired,
-  contactFormIntro,
-  contactFormToggleOpen,
-  contactFormToggleClose,
-}) => {
+export const SectionContact = () => {
+  const { t } = useLanguage();
+  const form = t.contactForm;
   const titleId = useId();
   const [formOpen, setFormOpen] = useState(false);
+  const closeForm = useCallback(() => setFormOpen(false), []);
 
   useEffect(() => {
     if (!formOpen) return undefined;
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-
-    const onKey = (event) => {
-      if (event.key === "Escape") setFormOpen(false);
-    };
+    const onKey = (event) => event.key === "Escape" && closeForm();
     document.addEventListener("keydown", onKey);
 
     return () => {
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onKey);
     };
-  }, [formOpen]);
+  }, [formOpen, closeForm]);
 
   const drawer =
-    hasFormspree && formOpen && typeof document !== "undefined"
+    FORM_ID && formOpen
       ? createPortal(
           <div
-            className={`${styles.contactDrawerLayer} ${styles.contactDrawerLayerOpen}`}
+            className={cx(
+              styles.contactDrawerLayer,
+              styles.contactDrawerLayerOpen,
+            )}
           >
             <button
               type="button"
-              className={`${styles.contactDrawerBackdrop} ${styles.isVisible}`}
-              aria-label={contactFormToggleClose}
-              onClick={() => setFormOpen(false)}
+              className={cx(styles.contactDrawerBackdrop, styles.isVisible)}
+              aria-label={form.close}
+              onClick={closeForm}
             />
             <div
               id="contact-form-panel"
-              className={`${styles.contactDrawer} ${styles.contactDrawerOpen}`}
+              className={cx(styles.contactDrawer, styles.contactDrawerOpen)}
               role="dialog"
               aria-modal="true"
               aria-labelledby={titleId}
             >
               <h3 id={titleId} className={styles.contactDrawerTitle}>
-                {contactFormToggleOpen}
+                {form.open}
               </h3>
               <div className={styles.contactDrawerBody} data-lenis-prevent="">
                 <button
                   type="button"
                   className={styles.contactDrawerClose}
-                  aria-label={contactFormToggleClose}
-                  onClick={() => setFormOpen(false)}
+                  aria-label={form.close}
+                  onClick={closeForm}
                 >
-                  <svg
+                  <Icon
+                    name="close"
                     className={styles.contactDrawerCloseIcon}
-                    viewBox="0 0 16 16"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <path
-                      d="M3.2 3.2l9.6 9.6M12.8 3.2L3.2 12.8"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.75"
-                      strokeLinecap="round"
-                    />
-                  </svg>
+                    strokeWidth={1.75}
+                  />
                 </button>
-                {contactFormIntro ? (
-                  <p className={styles.contactFormIntro}>{contactFormIntro}</p>
-                ) : null}
-                <ContactForm
-                  wide
-                  onSuccess={() => setFormOpen(false)}
-                  nameLabel={contactFormName}
-                  emailLabel={contactFormEmail}
-                  messageLabel={contactFormMessage}
-                  submitLabel={contactFormSubmit}
-                  sendingLabel={contactFormSending}
-                  successMessage={contactFormSuccess}
-                  errorMessage={contactFormError}
-                  helperText={contactFormHelper}
-                  validationSummary={contactFormValidationSummary}
-                  errorEmailRequired={contactFormErrorEmailRequired}
-                  errorEmailInvalid={contactFormErrorEmailInvalid}
-                  errorMessageRequired={contactFormErrorMessageRequired}
-                />
+                <p className={styles.contactFormIntro}>{form.intro}</p>
+                <ContactForm wide labels={form} onSuccess={closeForm} />
               </div>
             </div>
           </div>,
-          document.body
+          document.body,
         )
       : null;
 
   return (
     <section
       id="contact"
-      className={`${styles.section} ${styles.sectionContact}`}
+      className={cx(styles.section, styles.sectionContact)}
       data-section="contact"
       data-theme="gray"
     >
       <div className={styles.contactLayout}>
         <div className={styles.sectionTop}>
           <span className={styles.sectionSquare} aria-hidden="true" />
-          <h2 className={styles.contactSectionLabel}>
-            {label}
-          </h2>
+          <h2 className={styles.contactSectionLabel}>{t.contactLabel}</h2>
         </div>
         {/* Desktop: badge-height bridge glues label into the contact panel */}
         <div className={styles.contactBridge} aria-hidden="true" />
 
         <address className={styles.contactPanel}>
-          {contactFormIntro ? (
-            <p className={styles.contactLead}>{contactFormIntro}</p>
-          ) : null}
+          <p className={styles.contactLead}>{form.intro}</p>
 
           <div className={styles.contactActions}>
             <a className={styles.contactMail} href={`mailto:${MAIL}`}>
-              <IosMailIcon className={styles.contactMailIcon} />
+              <Icon name="mail" className={styles.contactMailIcon} />
               <span className={styles.contactMailText}>{MAIL}</span>
             </a>
 
-            {hasFormspree ? (
+            {FORM_ID ? (
               <button
                 type="button"
                 className={styles.contactFormToggle}
@@ -152,7 +107,7 @@ export const SectionContact = ({
                 aria-controls="contact-form-panel"
                 onClick={() => setFormOpen(true)}
               >
-                <span>{contactFormToggleOpen}</span>
+                <span>{form.open}</span>
               </button>
             ) : null}
           </div>

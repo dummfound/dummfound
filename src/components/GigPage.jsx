@@ -1,39 +1,13 @@
 import { useLayoutEffect } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { IosBackIcon } from "./IosBackIcon";
-import { IosLinkIcon } from "./IosLinkIcon";
-import { SiteFooter } from "./SiteFooter";
-import { SiteHeader } from "./SiteHeader";
-import { SkipLink } from "./SkipLink";
+import { useLanguage } from "../hooks/LanguageContext";
 import { scrollTo } from "../hooks/useLenis";
+import { cx } from "../lib/cx";
+import { Icon } from "./Icon";
 import styles from "../styles.module.scss";
 
-const TOUR_BG = "/img/duocard.png";
-
-export const GigPage = ({
-  gigs = [],
-  backLabel,
-  ticketsLabel,
-  detailsSoon,
-  skip,
-  logoAria,
-  navAria,
-  langGroup,
-  menuLabel,
-  drawerBackdropLabel,
-  navLinks,
-  socialLinks = [],
-  instagramDisclaimer,
-  footerLabels = {},
-  tgAppLabel,
-  lang,
-  onSetLang,
-  radioPlay,
-  radioPause,
-  menuOpen,
-  onCloseMenu,
-  onToggleMenu,
-}) => {
+export const GigPage = () => {
+  const { t, gigs } = useLanguage();
   const { slug } = useParams();
   const gig = gigs.find((item) => item.slug === slug);
 
@@ -41,87 +15,40 @@ export const GigPage = ({
     scrollTo(0, { immediate: true });
   }, [slug]);
 
-  if (!gig) {
-    return <Navigate to="/gigs" replace />;
-  }
+  if (!gig) return <Navigate to="/gigs" replace />;
 
   return (
-    <>
-      <SkipLink>{skip}</SkipLink>
+    <main id="main" className={cx(styles.gigPage, styles.gigPageWithBg)}>
+      <div className={styles.gigPageBg} aria-hidden="true">
+        <img
+          src="/img/duocard.png"
+          alt=""
+          className={styles.gigPageBgImage}
+          decoding="async"
+        />
+      </div>
+      <div className={styles.gigPageSeam} aria-hidden="true" />
 
-      <SiteHeader
-        logoAria={logoAria}
-        navAria={navAria}
-        langGroup={langGroup}
-        menuLabel={menuLabel}
-        drawerBackdropLabel={drawerBackdropLabel}
-        navLinks={navLinks}
-        tgAppLabel={tgAppLabel}
-        lang={lang}
-        onSetLang={onSetLang}
-        radioPlay={radioPlay}
-        radioPause={radioPause}
-        menuOpen={menuOpen}
-        onCloseMenu={onCloseMenu}
-        onToggleMenu={onToggleMenu}
-      />
+      <div className={styles.gigPageInner}>
+        <Link className={styles.gigBack} to="/gigs">
+          <Icon name="back" className={styles.gigBackIcon} />
+          <span>{t.gigsBackLabel}</span>
+        </Link>
 
-      <main id="main" className={`${styles.gigPage} ${styles.gigPageWithBg}`}>
-        <div className={styles.gigPageBg} aria-hidden="true">
-          <img
-            src={TOUR_BG}
-            alt=""
-            className={styles.gigPageBgImage}
-            decoding="async"
-          />
-        </div>
-
-        <div className={styles.gigPageSeam} aria-hidden="true" />
-
-        <div className={styles.gigPageInner}>
-          <Link className={styles.gigBack} to="/gigs">
-            <IosBackIcon className={styles.gigBackIcon} />
-            <span>{backLabel}</span>
-          </Link>
-
-          <article className={styles.gigArticle}>
-            <p className={styles.gigsType}>
-              {gig.type}
-              {gig.typeNote ? (
-                <span className={styles.gigsTitleNote}> ({gig.typeNote})</span>
-              ) : null}
-            </p>
-            <h1 className={styles.gigTitle}>{gig.title}</h1>
-            <p className={styles.gigsMeta}>{gig.date}</p>
-            <p className={styles.gigsLocation}>{gig.location}</p>
-
-            {gig.body ? <p className={styles.gigBody}>{gig.body}</p> : null}
-
-            {detailsSoon ? (
-              <p className={styles.gigDetailsSoon}>{detailsSoon}</p>
+        <article className={styles.gigArticle}>
+          <p className={styles.gigsType}>
+            {gig.type}
+            {gig.typeNote ? (
+              <span className={styles.gigsTitleNote}> ({gig.typeNote})</span>
             ) : null}
-
-            {gig.href ? (
-              <a
-                className={styles.gigTickets}
-                href={gig.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>{ticketsLabel}</span>
-                <IosLinkIcon className={styles.linkIcon} />
-              </a>
-            ) : null}
-          </article>
-        </div>
-      </main>
-
-      <SiteFooter
-        navLinks={navLinks}
-        socialLinks={socialLinks}
-        instagramDisclaimer={instagramDisclaimer}
-        labels={footerLabels}
-      />
-    </>
+          </p>
+          <h1 className={styles.gigTitle}>{gig.title}</h1>
+          <p className={styles.gigsMeta}>{gig.date}</p>
+          <p className={styles.gigsLocation}>{gig.location}</p>
+          <p className={styles.gigBody}>{gig.body}</p>
+          <p className={styles.gigDetailsSoon}>{t.gigsDetailsSoon}</p>
+        </article>
+      </div>
+    </main>
   );
 };

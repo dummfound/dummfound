@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { cx } from "../lib/cx";
 import styles from "../styles.module.scss";
 
 /**
@@ -6,31 +6,27 @@ import styles from "../styles.module.scss";
  * the duplicate comes from text-shadow below (osmo / PK button).
  */
 export const HoverSlideText = ({
-  text,
-  className = "",
+  text = "",
+  className,
   as: Tag = "span",
   ...rest
-}) => {
-  const chars = useMemo(() => Array.from(text ?? ""), [text]);
-
-  return (
-    <Tag
-      className={`${styles.hoverSlide} ${className}`.trim()}
-      data-hover-slide=""
-      aria-label={text}
-      {...rest}
-    >
-      <span className={styles.hoverSlideTrack} aria-hidden="true">
-        {chars.map((char, index) => (
-          <span
-            key={`${char}-${index}`}
-            className={styles.hoverSlideChar}
-            style={{ "--char": index + 1 }}
-          >
-            {char === " " ? "\u00A0" : char}
-          </span>
-        ))}
-      </span>
-    </Tag>
-  );
-};
+}) => (
+  <Tag
+    className={cx(styles.hoverSlide, className)}
+    data-hover-slide=""
+    aria-label={text}
+    {...rest}
+  >
+    <span className={styles.hoverSlideTrack} aria-hidden="true">
+      {Array.from(text, (char, index) => (
+        <span
+          key={index}
+          className={styles.hoverSlideChar}
+          style={{ "--char": index + 1 }}
+        >
+          {char === " " ? "\u00A0" : char}
+        </span>
+      ))}
+    </span>
+  </Tag>
+);

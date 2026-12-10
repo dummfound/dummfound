@@ -1,41 +1,32 @@
-import { IosLinkIcon } from "./IosLinkIcon";
+import { useLanguage } from "../hooks/LanguageContext";
+import { Icon } from "./Icon";
+import { Section } from "./Section";
 import styles from "../styles.module.scss";
 
-export const SectionMusic = ({ label, releases }) => {
+export const SectionMusic = () => {
+  const { t, releases } = useLanguage();
+
   return (
-    <section
-      id="music"
-      className={styles.section}
-      data-section="music"
-      data-theme="dark"
-    >
-      <div className={styles.sectionInner}>
-        <div className={styles.sectionTop}>
-          <span className={styles.sectionSquare} aria-hidden="true" />
-          <h2 className={styles.sectionLabel}>
-            {label}
-          </h2>
-        </div>
-        <div className={styles.sectionBody}>
-          <ul className={styles.releaseList} role="list">
-            {releases.map(({ title, meta, href, linkLabel }) => (
-              <li key={title}>
-                <span className={styles.releaseTitle}>{title}</span>
-                <span className={styles.releaseMeta}>{meta}</span>
-                <a
-                  className={styles.releaseLink}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <span>{linkLabel}</span>
-                  <IosLinkIcon className={styles.linkIcon} />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
+    <Section id="music" theme="dark" label={t.musicLabel}>
+      <div className={styles.sectionBody}>
+        <ul className={styles.releaseList} role="list">
+          {releases.map(({ title, meta, href, linkLabel }) => (
+            <li key={href}>
+              <span className={styles.releaseTitle}>{title}</span>
+              <span className={styles.releaseMeta}>{meta}</span>
+              <a
+                className={styles.releaseLink}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>{linkLabel}</span>
+                <Icon name="link" className={styles.linkIcon} />
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
-    </section>
+    </Section>
   );
 };

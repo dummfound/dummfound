@@ -1,36 +1,37 @@
+import { useLanguage } from "../hooks/LanguageContext";
+import { cx } from "../lib/cx";
+import { Section } from "./Section";
 import styles from "../styles.module.scss";
 
-const ABOUT_BG = "/img/about-bg.jpg";
+const background = (
+  <div className={styles.aboutBg} aria-hidden="true">
+    <img
+      className={styles.aboutBgImg}
+      src="/img/about-bg.jpg"
+      alt=""
+      width={1600}
+      height={900}
+      decoding="async"
+      loading="lazy"
+      draggable={false}
+    />
+  </div>
+);
 
-export const SectionAbout = ({ label, body }) => {
+export const SectionAbout = () => {
+  const { t } = useLanguage();
+
   return (
-    <section
+    <Section
       id="about"
-      className={`${styles.section} ${styles.sectionAbout}`}
-      data-section="about"
-      data-theme="gray"
+      theme="gray"
+      label={t.aboutLabel}
+      className={styles.sectionAbout}
+      background={background}
     >
-      <div className={styles.aboutBg} aria-hidden="true">
-        <img
-          className={styles.aboutBgImg}
-          src={ABOUT_BG}
-          alt=""
-          width={1600}
-          height={900}
-          decoding="async"
-          loading="lazy"
-          draggable={false}
-        />
+      <div className={cx(styles.sectionBody, styles.prose)}>
+        <p>{t.aboutP}</p>
       </div>
-      <div className={styles.sectionInner}>
-        <div className={styles.sectionTop}>
-          <span className={styles.sectionSquare} aria-hidden="true" />
-          <h2 className={styles.sectionLabel}>{label}</h2>
-        </div>
-        <div className={`${styles.sectionBody} ${styles.prose}`}>
-          <p>{body}</p>
-        </div>
-      </div>
-    </section>
+    </Section>
   );
 };
