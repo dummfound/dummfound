@@ -39,7 +39,7 @@ const App = () => {
 
   return (
     <LanguageProvider>
-      <RadioProvider>
+      <oProvRadiider>
         <Routes>
           <Route element={<Layout />}>
             <Route path="/gigs/:slug" element={<GigPage />} />
