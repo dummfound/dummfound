@@ -2694,8 +2694,8 @@
 
 .contactDrawerClose {
   position: absolute;
-  top: 0.1rem;
-  right: -0.25rem;
+  top: -0.6rem;
+  right: 0.4rem;
   z-index: 2;
   margin: 0;
   padding: 0;
@@ -2934,6 +2934,12 @@
 }
 
 @media (max-width: 768px) {
+  /* Дровер высотой с максимальный viewport (--app-vh), а нижняя часть на iOS
+     скрыта под тулбаром Safari — смещаем центр вверх, к видимой области. */
+  .contactDrawer {
+    padding-bottom: 9rem;
+  }
+
   .contactDrawerBody {
     max-width: min(28rem, 100%);
   }
