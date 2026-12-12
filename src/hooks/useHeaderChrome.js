@@ -29,6 +29,9 @@ export const useScrollChrome = (pathname) => {
     if (onSectionRoute) {
       setScrolled(true);
       setCompact(true);
+    } else {
+      setScrolled(false);
+      setCompact(false);
     }
   }
 
@@ -40,10 +43,10 @@ export const useScrollChrome = (pathname) => {
     const sync = () => {
       frame = 0;
       const y = readScrollY();
-      setScrolled(sectionRoute || y > SOLID_AT);
+      setScrolled(y > SOLID_AT);
 
       // iOS momentum skips intermediate scroll events — force expand by position.
-      if (y <= EXPAND_AT) setCompact(sectionRoute);
+      if (y <= EXPAND_AT) setCompact(false);
       else if (y >= COMPACT_AT && y > prevY + DIRECTION_DELTA) setCompact(true);
       else if (y < prevY - DIRECTION_DELTA) setCompact(false);
 

@@ -42,6 +42,7 @@ export const COPY = {
     instagramSocialLabel: "Instagram*",
     footerColLinks: "Links",
     footerColFollow: "Follow",
+    footerToTop: "Наверх",
     footerRights: "Все права защищены",
     footerInstagramDisclaimer:
       "*принадлежит Meta, признанной экстремистской организацией и запрещённой на территории РФ",
@@ -113,6 +114,7 @@ export const COPY = {
     instagramSocialLabel: "Instagram*",
     footerColLinks: "Links",
     footerColFollow: "Follow",
+    footerToTop: "Back to top",
     footerRights: "All rights reserved",
     footerInstagramDisclaimer:
       "*belongs to Meta, recognized as an extremist organization and banned in the Russian Federation",

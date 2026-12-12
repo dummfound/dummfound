@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useLanguage } from "../hooks/LanguageContext";
+import { scrollTo } from "../hooks/useLenis";
 import { HoverSlideText } from "./HoverSlideText";
 import styles from "../styles.module.scss";
 
@@ -8,6 +9,8 @@ const FOOTER_LINKS = ["/music", "/gigs"];
 export const SiteFooter = () => {
   const { t, navLinks, socialLinks } = useLanguage();
   const links = navLinks.filter(({ href }) => FOOTER_LINKS.includes(href));
+
+  const handleToTop = () => scrollTo(0);
 
   return (
     <footer className={styles.siteFooter}>
@@ -57,6 +60,31 @@ export const SiteFooter = () => {
               </span>
             </span>
           </Link>
+
+          <button
+            type="button"
+            className={styles.footerToTop}
+            onClick={handleToTop}
+            aria-label={t.footerToTop}
+          >
+            <svg
+              className={styles.footerToTopArrow}
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M8 13V3M8 3L3.5 7.5M8 3L12.5 7.5"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <HoverSlideText text={t.footerToTop} />
+          </button>
 
           <p className={styles.footerDisclaimer}>
             {t.footerInstagramDisclaimer}

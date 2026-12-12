@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { GigPage } from "./components/GigPage";
 import { Hero } from "./components/Hero";
@@ -11,6 +12,7 @@ import { LanguageProvider } from "./hooks/LanguageContext";
 import { RadioProvider } from "./hooks/RadioContext";
 import { useLenis } from "./hooks/useLenis";
 import { useScrollToSection } from "./hooks/useScrollToSection";
+import { ScrollTrigger } from "./lib/gsap";
 
 /** The home page is one long scroll; these routes just scroll to a section. */
 const HOME_PATHS = ["/", "/about", "/music", "/booking", "/gigs", "/contact"];
@@ -36,6 +38,15 @@ const HomePage = () => {
 
 const App = () => {
   useLenis();
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      ScrollTrigger.update();
+      ScrollTrigger.refresh();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
 
   return (
     <LanguageProvider>
